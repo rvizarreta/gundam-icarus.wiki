@@ -40,3 +40,8 @@ To extract the cross-section, do:
 gundamCalcXsec -c config_CalcXSec_FakeData_DeltaPT.yaml -f exampleAsimov.root -n 150 -o exampleXSec.root
 ```
 
+Download the new file locally:
+
+```bash
+scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/configs/exampleXSec.root" "/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data"
+```
