@@ -13,7 +13,7 @@ tmux attach -t gundam
 Now, let's load packages from Spack:
 
 ```bash
-source setup_spack
+source setup_spack.sh
 ```
 
 Go to the GUNDAM-1.9.X/ directory:
