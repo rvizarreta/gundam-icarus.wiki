@@ -1,4 +1,5 @@
 # Delta pT
+
 ### FITTER
 ```bash
 gundamFitter -c config_Fitter_FakeData_dpT.yaml -o asimov_dpT.root -a
@@ -14,6 +15,18 @@ gundamCalcXsec -c config_CalcXSec_FakeData_dpT.yaml -f asimov_dpT.root -n 10000 
 ```bash
 scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/configs/XSec_dpT.root" "/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data/XSection"
 ```
+
+### TOY GENERATOR ASIMOV PREFIT
+```bash
+gundamToyGenerator -c config_ToyGenerator_FakeData_dpT.yaml \
+-f asimov_dpT.root \
+-o prefit_asimov_dpT.root \
+-s 1  -t 8 \
+--use-prefit \
+--use-data-entry Asimov \
+-n 1000
+```
+
 
 # Delta alphaT
 ### FITTER
