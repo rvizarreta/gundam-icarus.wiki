@@ -26,6 +26,9 @@ gundamToyGenerator -c config_ToyGenerator_FakeData_dpT.yaml \
 --use-data-entry Asimov \
 -n 1000
 ```
+```bash
+scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/configs/prefit_asimov_dpT.root" "/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data/Asimov"
+```
 
 
 # Delta alphaT
