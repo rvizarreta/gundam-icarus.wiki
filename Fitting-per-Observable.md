@@ -30,6 +30,19 @@ gundamToyGenerator -c config_ToyGenerator_FakeData_dpT.yaml \
 scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/configs/prefit_asimov_dpT.root" "/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data/Asimov"
 ```
 
+### TOY GENERATOR ASIMOV POSTFIT
+```bash
+gundamToyGenerator -c config_ToyGenerator_FakeData_dpT.yaml \
+-f asimov_dpT.root \
+-o postfit_asimov_dpT.root \
+-s 1  -t 8 \
+--use-bf \
+--use-data-entry Asimov \
+-n 1000
+```
+```bash
+scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/configs/postfit_asimov_dpT.root" "/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data/Asimov"
+```
 
 # Delta alphaT
 ### FITTER
