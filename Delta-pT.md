@@ -46,7 +46,7 @@ scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/c
 # Real Data
 ### FITTER
 ```bash
-gundamFitter -c config_Fitter_FakeData_dpT.yaml -o real_dpT.root -a
+gundamFitter -c config_Fitter_FakeData_dpT.yaml -o real_dpT.root
 ```
 ```bash
 scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/configs/real_dpT.root" "/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data/Fitter"
