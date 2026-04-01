@@ -42,7 +42,7 @@ gundamToyGenerator -c config_ToyGenerator_FakeData_dpT.yaml \
 ```bash
 scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/configs/postfit_asimov_dpT.root" "/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data/Fitter"
 ```
-
+---
 # Real Data
 ### FITTER
 ```bash
