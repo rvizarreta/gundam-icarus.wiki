@@ -28,6 +28,11 @@ Setup GUNDAM, you should do this every time you need to rebuild:
 source setup_GUNDAM.sh
 ```
 
+Go to the configs files:
+```bash
+cd ../configs/
+```
+
 To run the fitter, do:
 
 ```bash
