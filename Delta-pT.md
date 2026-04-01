@@ -64,7 +64,7 @@ scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/c
 ```bash
 gundamToyGenerator -c config_ToyGenerator_FakeData_dpT.yaml \
 -f real_dpT.root \
--o prefit_asimov_dpT.root \
+-o prefit_real_dpT.root \
 -s 1  -t 8 \
 --use-prefit \
 --use-data-entry Asimov \
@@ -78,7 +78,7 @@ scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/c
 ```bash
 gundamToyGenerator -c config_ToyGenerator_FakeData_dpT.yaml \
 -f real_dpT.root \
--o postfit_asimov_dpT.root \
+-o postfit_real_dpT.root \
 -s 1  -t 8 \
 --use-bf \
 --use-data-entry Asimov \
