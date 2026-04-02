@@ -67,7 +67,6 @@ gundamToyGenerator -c config_ToyGenerator_FakeData_dpT.yaml \
 -o prefit_real_dpT.root \
 -s 1  -t 8 \
 --use-prefit \
---use-data-entry Asimov \
 -n 1000
 ```
 ```bash
@@ -81,7 +80,6 @@ gundamToyGenerator -c config_ToyGenerator_FakeData_dpT.yaml \
 -o postfit_real_dpT.root \
 -s 1  -t 8 \
 --use-bf \
---use-data-entry Asimov \
 -n 1000
 ```
 ```bash
