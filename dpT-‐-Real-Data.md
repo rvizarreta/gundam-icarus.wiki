@@ -29,7 +29,7 @@ scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/c
 
 ### TOY GENERATOR ASIMOV POSTFIT
 ```bash
-gundamToyGenerator -c RunConfigs/dpT/RealData/config_ToyGenerator_FakeData_dpT.yaml \
+gundamToyGenerator -c RunConfigs/dpT/RealData/config_ToyGenerator_RealData_dpT.yaml \
 -f real_dpT.root \
 -o postfit_real_dpT.root \
 -s 1  -t 8 \
