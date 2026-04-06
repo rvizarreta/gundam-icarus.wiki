@@ -43,6 +43,51 @@ gundamToyGenerator -c config_ToyGenerator_FakeData_dpT.yaml \
 scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/configs/postfit_asimov_dpT.root" "/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data/Fitter"
 ```
 ---
+# Asimov Fake Data: Interaction Mode Rescaling
+### FITTER
+```bash
+gundamFitter -c config_Fitter_FakeData_dpT.yaml -o fake_interaction_dpT.root -a
+```
+```bash
+scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/configs/fake_interaction_dpT.root" "/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data/Fitter/dpT"
+```
+
+### CROSS-SECTION
+```bash
+gundamCalcXsec -c config_CalcXSec_FakeData_dpT.yaml -f fake_interaction_dpT.root -n 10000 -o fake_interaction_XSec_dpT.root --use-bf-as-xsec
+```
+```bash
+scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/configs/fake_interaction_XSec_dpT.root" "/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data/XSection/dpT"
+```
+
+### TOY GENERATOR ASIMOV PREFIT
+```bash
+gundamToyGenerator -c config_ToyGenerator_FakeData_dpT.yaml \
+-f fake_interaction_dpT.root \
+-o prefit_fake_interaction_dpT.root \
+-s 1  -t 8 \
+--use-prefit \
+--use-data-entry Asimov \
+-n 1000
+```
+```bash
+scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/configs/prefit_fake_interaction_dpT.root" "/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data/Fitter/dpT"
+```
+
+### TOY GENERATOR ASIMOV POSTFIT
+```bash
+gundamToyGenerator -c config_ToyGenerator_FakeData_dpT.yaml \
+-f fake_interaction_dpT.root \
+-o postfit_fake_interaction_dpT.root \
+-s 1  -t 8 \
+--use-bf \
+--use-data-entry Asimov \
+-n 1000
+```
+```bash
+scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/configs/postfit_fake_interaction_dpT.root" "/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data/Fitter/dpT"
+```
+---
 # Real Data
 ### FITTER
 ```bash
