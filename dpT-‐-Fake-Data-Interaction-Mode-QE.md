@@ -16,7 +16,7 @@ scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/c
 
 ### TOY GENERATOR ASIMOV PREFIT
 ```bash
-gundamToyGenerator -c RunConfigs/dpT/FakeData_InteractionMode/config_ToyGenerator_FakeData_InteractionMode_QE_dpT.yaml \
+gundamToyGenerator -c RunConfigs/dpT/FakeData_InteractionMode_QE/config_ToyGenerator_FakeData_InteractionMode_QE_dpT.yaml \
 -f fakeData_InteractionMode_QE_dpT.root \
 -o prefit_fakeData_InteractionMode_QE_dpT.root \
 -s 1  -t 8 \
@@ -29,7 +29,7 @@ scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/c
 
 ### TOY GENERATOR ASIMOV POSTFIT
 ```bash
-gundamToyGenerator -c RunConfigs/dpT/FakeData_InteractionMode/config_ToyGenerator_FakeData_InteractionMode_QE_dpT.yaml \
+gundamToyGenerator -c RunConfigs/dpT/FakeData_InteractionMode_QE/config_ToyGenerator_FakeData_InteractionMode_QE_dpT.yaml \
 -f fakeData_InteractionMode_QE_dpT.root \
 -o postfit_fakeData_InteractionMode_QE_dpT.root \
 -s 1  -t 8 \
