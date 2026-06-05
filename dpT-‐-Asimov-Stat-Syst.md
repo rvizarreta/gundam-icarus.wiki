@@ -1,92 +1,201 @@
 # Stat+Syst Toy Ensemble Study
 
-Coverage check for the GUNDAM fit. Throws nuisance parameters from the prior covariance and Poisson-fluctuates each reco bin around the Asimov prediction, fits, and repeats N times. Compares the resulting $\chi^2$ distribution against $\chi^2_k$ with $k = N_{\text{bins}} - N_{\text{free params}}$.
+Coverage check for the GUNDAM fit. Throws nuisance parameters from the prior covariance and Poisson-fluctuates each reco bin around the Asimov prediction, fits, and repeats $N$ times. Compares the resulting $\chi^2$ distribution against $\chi^2_k$ with $k = N_{\text{bins}} - N_{\text{free params}}$.
 
-## Directory layout
+Each toy = one `gundamFitter` invocation with `--toy <seed>`. Seeds are independent, so the ensemble is built by submitting $N$ jobs to the grid and post-processing per-toy ROOT files into a single summary table.
 
-```
-/exp/icarus/data/users/rvizarr/gundam/toy_ensemble/
-├── preflight/    # 1 toy, output sanity check
-├── timing/       # 50 toys, wall time + failure rate
-└── production/   # 1000 toys, ensemble result
-```
+---
 
-Create them once:
+## Prerequisites
+
+On `icarusgpvmXX`, in a tmux session and the SL7 jobsub container:
 
 ```bash
-mkdir -p /exp/icarus/data/users/rvizarr/gundam/toy_ensemble/{preflight,timing,production}
+tmux new -s toys
+cd /exp/icarus/app/users/rvizarr/gundam-icarus
+sh /exp/$(id -ng)/data/users/vito/podman/start_SL7dev_jsl.sh
+source /cvmfs/icarus.opensciencegrid.org/products/icarus/setup_icarus.sh
+htgettoken -a htvaultprod.fnal.gov --vaulttokenttl=1d --vaulttokenminttl=12h -i icarus
 ```
 
-## Running
+---
 
-All commands assume `cd /exp/icarus/app/users/rvizarr/gundam-icarus/configs` first. Output paths are absolute so the configs directory stays clean.
+## Files in this directory
 
-### Stage 1 — Preflight (1 toy)
+- `grid_executable.sh` — wrapper that runs one toy on a worker node.
+- `Submit_GUNDAM.py` — builds the `jobsub_submit` command; toggle `DoSUBMIT` to fire.
+
+---
+
+## Step 1 — Build the tarballs (once per GUNDAM/config change)
+
+Worker nodes can't see `/exp/icarus/...`, so GUNDAM + configs are shipped via tarballs staged on `/pnfs`.
 
 ```bash
-gundamFitter -c RunConfigs/dpT/Asimov/config_Fitter_FakeData_dpT.yaml \
-             -o /exp/icarus/data/users/rvizarr/gundam/toy_ensemble/preflight/toy_0001.root \
-             -a --toy 1 \
-             2>&1 | tee /exp/icarus/data/users/rvizarr/gundam/toy_ensemble/preflight/toy_0001.log
+cd /exp/icarus/app/users/rvizarr/gundam-icarus
+
+# GUNDAM install
+tar cf ~/local_gundam.tar -C GUNDAM-1.9.X/Install .
+
+# Configs
+tar cf ~/local_config.tar -C configs .
+
+# Stage to /pnfs
+ifdh cp ~/local_gundam.tar /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/tars/local_gundam.tar
+ifdh cp ~/local_config.tar /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/tars/local_config.tar
 ```
 
-Verify the output ROOT file contains:
-- LLH components (total, stat, penalty)
-- Post-fit and thrown parameter vectors
-- Fit status code
-- Fluctuated reco-bin counts (should differ from Asimov)
-
-### Stage 2 — Timing (50 toys)
+Verify both landed:
 
 ```bash
-for seed in $(seq 1 50); do
-  gundamFitter -c RunConfigs/dpT/Asimov/config_Fitter_FakeData_dpT.yaml \
-               -o /exp/icarus/data/users/rvizarr/gundam/toy_ensemble/timing/toy_$(printf '%04d' $seed).root \
-               -a --toy $seed \
-               2>&1 | tee /exp/icarus/data/users/rvizarr/gundam/toy_ensemble/timing/toy_$(printf '%04d' $seed).log
-done
+ifdh ls /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/tars/
 ```
 
-Record wall time per toy and count failed fits (non-converged status). Multiply by 1000 to estimate production cost.
+Rebuild and restage whenever the GUNDAM install or any config file changes.
 
-### Stage 3 — Production (1000 toys)
+---
 
-Submit as grid jobs, one toy per job, seeds 1–1000. Per-job command:
+## Step 2 — Test job (1 toy)
+
+In `Submit_GUNDAM.py`, set `NToys = 1` and `DoSUBMIT = False` first to preview the command:
 
 ```bash
-gundamFitter -c RunConfigs/dpT/Asimov/config_Fitter_FakeData_dpT.yaml \
-             -o /exp/icarus/data/users/rvizarr/gundam/toy_ensemble/production/toy_${SEED}.root \
-             -a --toy ${SEED} \
-             2>&1 | tee /exp/icarus/data/users/rvizarr/gundam/toy_ensemble/production/toy_${SEED}.log
+python3 Submit_GUNDAM.py
 ```
 
-## Post-processing
+Read the printed `jobsub_submit` command — confirm paths and flags. Then flip `DoSUBMIT = True` and submit:
 
-No `hadd`. Loop over output files, extract per-toy quantities into a summary table:
+```bash
+python3 Submit_GUNDAM.py
+```
+
+Monitor:
+
+```bash
+jobsub_q -G icarus --user rvizarr
+```
+
+Once the job is gone from the queue, check the output landed:
+
+```bash
+ifdh ls /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/output/
+```
+
+If anything failed, fetch the log:
+
+```bash
+jobsub_fetchlog -G icarus --jobid <JOBID>
+```
+
+Untar and inspect `.err` / `.out` files.
+
+---
+
+## Step 3 — Timing batch (50 toys)
+
+In `Submit_GUNDAM.py`: `NToys = 50`, `DoSUBMIT = True`.
+
+```bash
+python3 Submit_GUNDAM.py
+```
+
+After completion, count outputs and check the failure rate:
+
+```bash
+ifdh ls /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/output/ | wc -l
+```
+
+Should be 50. Anything missing came from a job that failed — fetch those logs.
+
+---
+
+## Step 4 — Production batch (1000 toys)
+
+In `Submit_GUNDAM.py`: `NToys = 1000`, `DoSUBMIT = True`.
+
+```bash
+python3 Submit_GUNDAM.py
+```
+
+Re-running is safe — if some jobs failed, resubmit only the missing seeds by setting the appropriate `--offset` and a smaller `NToys`.
+
+---
+
+## Step 5 — Post-processing
+
+Pull per-toy summary into a single CSV. No `hadd` — just read the scalars from each ROOT file.
 
 ```python
 import uproot, pandas as pd, glob
 
-rows = []
-for f in sorted(glob.glob("/exp/icarus/data/users/rvizarr/gundam/toy_ensemble/production/toy_*.root")):
-    t = uproot.open(f)
-    rows.append({
-        "seed":      int(f.split("_")[-1].split(".")[0]),
-        "llh_total": ...,   # fill in branch paths after preflight
-        "llh_stat":  ...,
-        "llh_pen":   ...,
-        "status":    ...,
-    })
+PROD = "<path to output dir>"
+files = sorted(glob.glob(f"{PROD}/output_Fitter_Toy_*.root"))
+print(f"Found {len(files)} files")
 
-pd.DataFrame(rows).to_csv("toys_summary.csv", index=False)
+rows = []
+for path in files:
+    try:
+        a = uproot.open(path)["FitterEngine/postFit/bestFitStats"].arrays(library="np")
+        rows.append({
+            "seed":          int(a["toyIndex"][0]),
+            "converged":     bool(a["fitConverged"][0]),
+            "fit_status":    int(a["fitStatusCode"][0]),
+            "cov_status":    int(a["covStatusCode"][0]),
+            "edm":           float(a["edmBestFit"][0]),
+            "ndof":          int(a["nbDegreeOfFreedom"][0]),
+            "llh_total":     float(a["totalLikelihoodAtBestFit"][0]),
+            "llh_stat":      float(a["statLikelihoodAtBestFit"][0]),
+            "llh_penalty":   float(a["penaltyLikelihoodAtBestFit"][0]),
+            "llh_stat_sig":  float(a["selection_reco_dpT"][0][0]),
+            "llh_stat_side": float(a["sideband_reco_dpT"][0][0]),
+            "llh_pen_tmpl":  float(a["Template_Parameter_true_dpT_lp_genie"][0][0]),
+            "llh_pen_xsec":  float(a["Cross_section_Systematics"][0][0]),
+            "llh_pen_flux":  float(a["Multisigma_Flux_Systematics"][0][0]),
+            "llh_pen_det":   float(a["Detector_Systematics"][0][0]),
+        })
+    except Exception as e:
+        print(f"FAILED {path}: {e}")
+
+df = pd.DataFrame(rows)
+df.to_csv("toys_summary.csv", index=False)
+print(f"{len(df)} toys; {(~df['converged']).sum()} non-converged")
 ```
 
-## Diagnostic plots
+In each per-toy ROOT file, the relevant tree is `FitterEngine/postFit/bestFitStats`. Scalars hold the LLH values and fit status; the void branches hold `[0] = sum for that sample/group` followed by per-bin (samples) or post-fit parameter values (groups).
+
+---
+
+## Step 6 — Diagnostic plots
 
 From `toys_summary.csv`:
 
-1. $\chi^2_{\text{total}}$ histogram overlaid with $\chi^2_k$.
+1. $\chi^2_{\text{total}}$ histogram overlaid with $\chi^2_k$, $k = $ `ndof`.
 2. $\chi^2_{\text{stat}}$ and $\chi^2_{\text{penalty}}$ histograms separately, each with its expected curve.
-3. Toy pulls per nuisance: $(\theta^{\text{post}} - \theta^{\text{thrown}})/\sigma^{\text{post}}$. Fit each with a Gaussian; report mean and width.
-4. Template parameter distributions per truth bin.
-5. Failure rate and parameter-space location of failed toys.
+3. Toy pulls per nuisance parameter: $(\theta^{\text{post}} - \theta^{\text{thrown}})/\sigma^{\text{post}}$ — fit each with a Gaussian; report mean and width.
+4. Template parameter distributions per truth bin: mean near unity, RMS comparable to the per-bin uncertainty.
+5. Failure rate and parameter-space location of failed toys (`converged == False`).
+
+---
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| Job dies immediately | `spack load` hash mismatch | Check Spack view; update hashes in `grid_executable.sh` |
+| `gundamFitter: command not found` | `Install/gundam/bin` not on `PATH` | Verify tar contents include `gundam/` at top level |
+| Output never copies back | `ifdh cp` failing silently | Check the `.err` log for the retry loop output |
+| Many jobs held, no progress | Memory or disk too low | Bump `--memory` / `--disk` in `Submit_GUNDAM.py` |
+| All toys give identical results | Seed not being passed | Check `$PROCESS` and `--offset` handling in wrapper |
+
+---
+
+## Directory layout on `/pnfs`
+
+```
+/pnfs/icarus/scratch/users/rvizarr/toy_ensemble/
+├── tars/
+│   ├── local_gundam.tar
+│   └── local_config.tar
+└── output/
+    └── output_Fitter_Toy_<N>.root
+```
