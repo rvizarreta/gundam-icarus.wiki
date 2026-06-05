@@ -1,5 +1,3 @@
-# Stat+Syst Toy Ensemble Study
-
 Coverage check for the GUNDAM fit. Throws nuisance parameters from the prior covariance and Poisson-fluctuates each reco bin around the Asimov prediction, fits, and repeats $N$ times. Compares the resulting $\chi^2$ distribution against $\chi^2_k$ with $k = N_{\text{bins}} - N_{\text{free params}}$.
 
 Each toy = one `gundamFitter` invocation with `--toy <seed>`. Seeds are independent, so the ensemble is built by submitting $N$ jobs to the grid and post-processing per-toy ROOT files into a single summary table.
