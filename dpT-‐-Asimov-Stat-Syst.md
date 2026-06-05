@@ -1,3 +1,5 @@
+# Stat+Syst Toy Ensemble Study
+
 Coverage check for the GUNDAM fit. Throws nuisance parameters from the prior covariance and Poisson-fluctuates each reco bin around the Asimov prediction, fits, and repeats $N$ times. Compares the resulting $\chi^2$ distribution against $\chi^2_k$ with $k = N_{\text{bins}} - N_{\text{free params}}$.
 
 Each toy = one `gundamFitter` invocation with `--toy <seed>`. Seeds are independent, so the ensemble is built by submitting $N$ jobs to the grid and post-processing per-toy ROOT files into a single summary table.
@@ -20,48 +22,56 @@ htgettoken -a htvaultprod.fnal.gov --vaulttokenttl=1d --vaulttokenminttl=12h -i 
 
 ## Files in this directory
 
-- `grid_executable.sh` — wrapper that runs one toy on a worker node.
+- `grid_executable.sh` — wrapper that runs one toy on a worker node. Rewrites `dataSetList` paths to xrootd at runtime so the repo configs stay clean.
 - `Submit_GUNDAM.py` — builds the `jobsub_submit` command; toggle `DoSUBMIT` to fire.
 
 ---
 
-## Step 1 — Build the tarballs (once per GUNDAM/config change)
+## Step 1 — Stage everything to `/pnfs` (once)
 
-Worker nodes can't see `/exp/icarus/...`, so GUNDAM + configs are shipped via tarballs staged on `/pnfs`.
+Worker nodes can't see `/exp/icarus/...`, so GUNDAM, configs, and any input ROOT files must live on `/pnfs`.
+
+### GUNDAM install + configs (rebuild when either changes)
 
 ```bash
 cd /exp/icarus/app/users/rvizarr/gundam-icarus
 
-# GUNDAM install
 tar cf ~/local_gundam.tar -C GUNDAM-1.9.X/Install .
-
-# Configs
 tar cf ~/local_config.tar -C configs .
 
-# Stage to /pnfs
-ifdh cp ~/local_gundam.tar /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/tars/local_gundam.tar
-ifdh cp ~/local_config.tar /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/tars/local_config.tar
+ifdh cp -f ~/local_gundam.tar /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/tars/local_gundam.tar
+ifdh cp -f ~/local_config.tar /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/tars/local_config.tar
 ```
 
-Verify both landed:
+### Input ROOT file (one-time, unless reproduced)
 
 ```bash
-ifdh ls /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/tars/
+mkdir -p /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/inputs
+ifdh cp /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam_withPCA.root \
+        /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/inputs/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam_withPCA.root
 ```
 
-Rebuild and restage whenever the GUNDAM install or any config file changes.
+Verify all three landed:
+```bash
+ifdh ls /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/tars/
+ifdh ls /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/inputs/
+```
+
+### Why the wrapper rewrites paths
+
+The repo `dataSetListConfig_Asimov.yaml` references the input file by `/exp/icarus/...` path. That works on the GPVM but not on the worker. Rather than maintain two versions of the config, `grid_executable.sh` runs `sed` on the untarred copy at the start of each job, swapping the `/exp/` path for the xrootd URL. The repo stays untouched.
 
 ---
 
 ## Step 2 — Test job (1 toy)
 
-In `Submit_GUNDAM.py`, set `NToys = 1` and `DoSUBMIT = False` first to preview the command:
+In `Submit_GUNDAM.py`, set `NToys = 1` and `DoSUBMIT = False` to preview:
 
 ```bash
 python3 Submit_GUNDAM.py
 ```
 
-Read the printed `jobsub_submit` command — confirm paths and flags. Then flip `DoSUBMIT = True` and submit:
+Confirm the printed command looks right. Then flip `DoSUBMIT = True` and submit:
 
 ```bash
 python3 Submit_GUNDAM.py
@@ -73,55 +83,41 @@ Monitor:
 jobsub_q -G icarus --user rvizarr
 ```
 
-Once the job is gone from the queue, check the output landed:
+Once the job leaves the queue, verify:
 
 ```bash
-ifdh ls /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/output/
-```
+# Output file should be on the order of MB (not KB — that's a stub from a silent failure)
+ifdh ls -l /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/output/
 
-If anything failed, fetch the log:
-
-```bash
+# Fetch log if anything looks wrong
 jobsub_fetchlog -G icarus --jobid <JOBID>
 ```
 
-Untar and inspect `.err` / `.out` files.
+Open the output file with the post-processing snippet (Step 5) and confirm `fitConverged = True` and the LLH values are sensible.
 
 ---
 
 ## Step 3 — Timing batch (50 toys)
 
-In `Submit_GUNDAM.py`: `NToys = 50`, `DoSUBMIT = True`.
-
-```bash
-python3 Submit_GUNDAM.py
-```
-
-After completion, count outputs and check the failure rate:
+`NToys = 50`, `DoSUBMIT = True`, submit. After completion:
 
 ```bash
 ifdh ls /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/output/ | wc -l
 ```
 
-Should be 50. Anything missing came from a job that failed — fetch those logs.
+Should be 50. Missing files came from failed jobs — fetch their logs to diagnose.
 
 ---
 
 ## Step 4 — Production batch (1000 toys)
 
-In `Submit_GUNDAM.py`: `NToys = 1000`, `DoSUBMIT = True`.
-
-```bash
-python3 Submit_GUNDAM.py
-```
-
-Re-running is safe — if some jobs failed, resubmit only the missing seeds by setting the appropriate `--offset` and a smaller `NToys`.
+`NToys = 1000`, `DoSUBMIT = True`, submit. Re-running is safe: if some seeds failed, resubmit only the missing range with `--offset` and a smaller `NToys`.
 
 ---
 
 ## Step 5 — Post-processing
 
-Pull per-toy summary into a single CSV. No `hadd` — just read the scalars from each ROOT file.
+Per-toy ROOT file → single summary CSV. No `hadd`; just read the scalars.
 
 ```python
 import uproot, pandas as pd, glob
@@ -179,9 +175,11 @@ From `toys_summary.csv`:
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
+| Output file is ~70 KB (stub) | `gundamFitter` crashed; wrapper masked the exit code | Confirm `set -e -o pipefail` in wrapper and `2>&1 \| tee log.log` on the gundamFitter line |
+| `DataDispenser.cpp: Invalid file` | Worker can't read an input ROOT file | Stage the file to `/pnfs/icarus/scratch/.../inputs/` and confirm the wrapper's `sed` line points at it |
 | Job dies immediately | `spack load` hash mismatch | Check Spack view; update hashes in `grid_executable.sh` |
 | `gundamFitter: command not found` | `Install/gundam/bin` not on `PATH` | Verify tar contents include `gundam/` at top level |
-| Output never copies back | `ifdh cp` failing silently | Check the `.err` log for the retry loop output |
+| `ifdh cp` to `/pnfs` fails on output | Token expired or `/pnfs` directory missing | `htgettoken` again; `ifdh mkdir_p` the destination |
 | Many jobs held, no progress | Memory or disk too low | Bump `--memory` / `--disk` in `Submit_GUNDAM.py` |
 | All toys give identical results | Seed not being passed | Check `$PROCESS` and `--offset` handling in wrapper |
 
@@ -194,6 +192,8 @@ From `toys_summary.csv`:
 ├── tars/
 │   ├── local_gundam.tar
 │   └── local_config.tar
+├── inputs/
+│   └── icarus_numi_numu_mc_onbeam_offbeam_syst_gundam_withPCA.root
 └── output/
     └── output_Fitter_Toy_<N>.root
 ```
