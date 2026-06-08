@@ -1,8 +1,14 @@
-# Stat+Syst Toy Ensemble Study
+Frequentist coverage check for the GUNDAM fit. For each toy:
 
-Coverage check for the GUNDAM fit. Throws nuisance parameters from the prior covariance and Poisson-fluctuates each reco bin around the Asimov prediction, fits, and repeats $N$ times. Compares the resulting $\chi^2$ distribution against $\chi^2_k$ with $k = N_{\text{bins}} - N_{\text{free params}}$.
+1. Throw the systematic nuisance parameters from the prior covariance.
+2. Apply the systematic shift to the model prediction.
+3. Add Poisson stat fluctuation to each reco bin to produce the toy's "data."
+4. Run a Migrad fit on that data.
+5. Record the best-fit LLH and other fit diagnostics.
 
-Each toy = one `gundamFitter` invocation with `--toy <seed>`. Seeds are independent, so the ensemble is built by submitting $N$ jobs to the grid and post-processing per-toy ROOT files into a single summary table.
+Repeat 1000 times. Compare the LLH distribution to $\chi^2_k$ with $k = N_{\rm bins} - N_{\rm free}$ — if they match, the fit's uncertainty calculation has correct frequentist coverage.
+
+Each toy = one `gundamFitter` invocation with `--toy <seed>`. Seeds are independent, so the ensemble is built by submitting $N$ jobs to the grid and post-processing per-toy ROOT files into summary tables.
 
 ---
 
@@ -15,6 +21,7 @@ tmux new -s toys
 cd /exp/icarus/app/users/rvizarr/gundam-icarus
 sh /exp/$(id -ng)/data/users/vito/podman/start_SL7dev_jsl.sh
 source /cvmfs/icarus.opensciencegrid.org/products/icarus/setup_icarus.sh
+kinit
 htgettoken -a htvaultprod.fnal.gov --vaulttokenttl=1d --vaulttokenminttl=12h -i icarus
 ```
 
@@ -22,14 +29,37 @@ htgettoken -a htvaultprod.fnal.gov --vaulttokenttl=1d --vaulttokenminttl=12h -i 
 
 ## Files in this directory
 
-- `grid_executable.sh` — wrapper that runs one toy on a worker node. Rewrites `dataSetList` paths to xrootd at runtime so the repo configs stay clean.
+- `grid_executable.sh` — wrapper that runs one toy on a worker node. Rewrites the dataSetList input path to a local copy on the worker so the repo configs stay clean.
 - `Submit_GUNDAM.py` — builds the `jobsub_submit` command; toggle `DoSUBMIT` to fire.
+
+---
+
+## Critical config flags
+
+The fitter config used for this study (`configs/RunConfigs/dpT/Asimov_StatSyst/config_Fitter_FakeData_dpT.yaml`) must have these three flags set inside `likelihoodInterfaceConfig`:
+
+```yaml
+likelihoodInterfaceConfig:
+  enableStatThrowInToys: true
+  enableEventMcThrow: false
+  throwAsimovFitParameters: true
+```
+
+What each one does:
+
+| Flag | Purpose |
+|---|---|
+| `enableStatThrowInToys: true` | Adds Poisson noise per bin (the stat throw). Without it, the toys have no statistical fluctuation. |
+| `enableEventMcThrow: false` | Disables per-event MC weight re-throws. With `PoissonLLH`, leaving this on injects MC-stat noise the likelihood cannot model, producing an overdispersed LLH distribution. |
+| `throwAsimovFitParameters: true` | Throws the fit (template + nuisance) parameters from their priors before each toy. Without it, only stat fluctuations occur; the syst throws never happen. |
+
+Without all three set correctly, the ensemble does not test what you think it tests.
 
 ---
 
 ## Step 1 — Stage everything to `/pnfs` (once)
 
-Worker nodes can't see `/exp/icarus/...`, so GUNDAM, configs, and any input ROOT files must live on `/pnfs`.
+Worker nodes can't see `/exp/icarus/...`, so GUNDAM, configs, and input ROOT files must all live on `/pnfs`.
 
 ### GUNDAM install + configs (rebuild when either changes)
 
@@ -39,11 +69,13 @@ cd /exp/icarus/app/users/rvizarr/gundam-icarus
 tar cf ~/local_gundam.tar -C GUNDAM-1.9.X/Install .
 tar cf ~/local_config.tar -C configs .
 
-ifdh cp -f ~/local_gundam.tar /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/tars/local_gundam.tar
-ifdh cp -f ~/local_config.tar /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/tars/local_config.tar
+ifdh rm /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/tars/local_gundam.tar 2>/dev/null
+ifdh rm /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/tars/local_config.tar 2>/dev/null
+ifdh cp ~/local_gundam.tar /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/tars/local_gundam.tar
+ifdh cp ~/local_config.tar /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/tars/local_config.tar
 ```
 
-### Input ROOT file (one-time, unless reproduced)
+### Input ROOT file (one-time)
 
 ```bash
 mkdir -p /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/inputs
@@ -59,7 +91,7 @@ ifdh ls /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/inputs/
 
 ### Why the wrapper rewrites paths
 
-The repo `dataSetListConfig_Asimov.yaml` references the input file by `/exp/icarus/...` path. That works on the GPVM but not on the worker. Rather than maintain two versions of the config, `grid_executable.sh` runs `sed` on the untarred copy at the start of each job, swapping the `/exp/` path for the xrootd URL. The repo stays untouched.
+The repo `dataSetListConfig_Asimov.yaml` references the input file by `/exp/icarus/...` path. That works on the GPVM but not on a worker. Rather than maintain two versions of the config, `grid_executable.sh` runs `ifdh cp` to bring the input file to the worker's local scratch, then `sed` rewrites the untarred config on the worker to point at the local path. The repo stays untouched.
 
 ---
 
@@ -83,91 +115,87 @@ Monitor:
 jobsub_q -G icarus --user rvizarr
 ```
 
-Once the job leaves the queue, verify:
+Once the job leaves the queue, verify the single-toy LLH:
 
 ```bash
-# Output file should be on the order of MB (not KB — that's a stub from a silent failure)
-ifdh ls -l /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/output/
-
-# Fetch log if anything looks wrong
-jobsub_fetchlog -G icarus --jobid <JOBID>
+source toys_env/bin/activate
+python3 -c "
+import uproot
+a = uproot.open('/pnfs/icarus/scratch/users/rvizarr/toy_ensemble/output/output_Fitter_Toy_1.root')['FitterEngine/postFit/bestFitStats'].arrays(library='np')
+print(f'llh_total = {float(a[\"totalLikelihoodAtBestFit\"][0]):.2f}')
+print(f'llh_stat  = {float(a[\"statLikelihoodAtBestFit\"][0]):.2f}')
+print(f'llh_pen   = {float(a[\"penaltyLikelihoodAtBestFit\"][0]):.2f}')
+"
 ```
 
-Open the output file with the post-processing snippet (Step 5) and confirm `fitConverged = True` and the LLH values are sensible.
+For $\chi^2_{19}$ (mean 19, std 6.2), a single value in the 5–35 range is plausible. If you get ~5 or below, the syst throws aren't happening; check the flag setup.
 
 ---
 
-## Step 3 — Timing batch (50 toys)
+## Step 3 — Production batch (1000 toys)
 
-`NToys = 50`, `DoSUBMIT = True`, submit. After completion:
+In `Submit_GUNDAM.py`: `NToys = 1000`, `DoSUBMIT = True`.
 
 ```bash
-ifdh ls /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/output/ | wc -l
+python3 Submit_GUNDAM.py
 ```
 
-Should be 50. Missing files came from failed jobs — fetch their logs to diagnose.
+A few hours of wall time. Re-running is safe — if some jobs failed, resubmit only the missing seeds by setting the appropriate `--offset` and a smaller `NToys`.
 
----
+Count outputs and check the queue periodically:
 
-## Step 4 — Production batch (1000 toys)
-
-`NToys = 1000`, `DoSUBMIT = True`, submit. Re-running is safe: if some seeds failed, resubmit only the missing range with `--offset` and a smaller `NToys`.
-
----
-
-## Step 5 — Post-processing
-
-Per-toy ROOT file → single summary CSV. No `hadd`; just read the scalars.
-
-```python
-import uproot, pandas as pd, glob
-
-PROD = "<path to output dir>"
-files = sorted(glob.glob(f"{PROD}/output_Fitter_Toy_*.root"))
-print(f"Found {len(files)} files")
-
-rows = []
-for path in files:
-    try:
-        a = uproot.open(path)["FitterEngine/postFit/bestFitStats"].arrays(library="np")
-        rows.append({
-            "seed":          int(a["toyIndex"][0]),
-            "converged":     bool(a["fitConverged"][0]),
-            "fit_status":    int(a["fitStatusCode"][0]),
-            "cov_status":    int(a["covStatusCode"][0]),
-            "edm":           float(a["edmBestFit"][0]),
-            "ndof":          int(a["nbDegreeOfFreedom"][0]),
-            "llh_total":     float(a["totalLikelihoodAtBestFit"][0]),
-            "llh_stat":      float(a["statLikelihoodAtBestFit"][0]),
-            "llh_penalty":   float(a["penaltyLikelihoodAtBestFit"][0]),
-            "llh_stat_sig":  float(a["selection_reco_dpT"][0][0]),
-            "llh_stat_side": float(a["sideband_reco_dpT"][0][0]),
-            "llh_pen_tmpl":  float(a["Template_Parameter_true_dpT_lp_genie"][0][0]),
-            "llh_pen_xsec":  float(a["Cross_section_Systematics"][0][0]),
-            "llh_pen_flux":  float(a["Multisigma_Flux_Systematics"][0][0]),
-            "llh_pen_det":   float(a["Detector_Systematics"][0][0]),
-        })
-    except Exception as e:
-        print(f"FAILED {path}: {e}")
-
-df = pd.DataFrame(rows)
-df.to_csv("toys_summary.csv", index=False)
-print(f"{len(df)} toys; {(~df['converged']).sum()} non-converged")
+```bash
+ifdh ls /pnfs/icarus/scratch/users/rvizarr/toy_ensemble/output/ | grep -c "output_Fitter_Toy_"
+jobsub_q -G icarus --user rvizarr | tail -1
 ```
 
-In each per-toy ROOT file, the relevant tree is `FitterEngine/postFit/bestFitStats`. Scalars hold the LLH values and fit status; the void branches hold `[0] = sum for that sample/group` followed by per-bin (samples) or post-fit parameter values (groups).
+---
+
+## Step 4 — Post-processing
+
+Two extraction scripts, both run inside the venv on the GPVM.
+
+### 4a. LLH scalars → `toys_summary.csv`
+
+For the $\chi^2$ comparison plot. Produces one row per toy with `llh_total`, `llh_stat`, `llh_penalty`, etc.
+
+See `Notebooks/extract_toy_summary.py` (or run the inline snippet — same idea).
+
+### 4b. Per-bin mock data → `toys_spectra.csv`
+
+For the Lane-style spread plots. Produces one row per toy with the bin contents of the `Data_TH1D` from both samples.
+
+```bash
+python3 extract_toy_spectra.py
+```
+
+Both CSVs are small (<1 MB) and scp easily to the laptop.
 
 ---
 
-## Step 6 — Diagnostic plots
+## Step 5 — Plotting (on the laptop)
 
-From `toys_summary.csv`:
+Two plotting scripts, both designed for Jupyter:
 
-1. $\chi^2_{\text{total}}$ histogram overlaid with $\chi^2_k$, $k = $ `ndof`.
-2. $\chi^2_{\text{stat}}$ and $\chi^2_{\text{penalty}}$ histograms separately, each with its expected curve.
-3. Toy pulls per nuisance parameter: $(\theta^{\text{post}} - \theta^{\text{thrown}})/\sigma^{\text{post}}$ — fit each with a Gaussian; report mean and width.
-4. Template parameter distributions per truth bin: mean near unity, RMS comparable to the per-bin uncertainty.
-5. Failure rate and parameter-space location of failed toys (`converged == False`).
+- `plot_toy_ensemble.py` — LLH$_{\rm total}$ histogram with $\chi^2_{19}$ overlay.
+- `plot_mock_data_spread.py` — Lane-style mock-data spread plots for signal and sideband samples.
+
+Plots are saved to `gundam-icarus/Notebooks/Plots/dpT/Asimov_StatSyst/`.
+
+---
+
+## Expected results
+
+If the study is set up correctly:
+
+| Quantity | Empirical | Expected |
+|---|---|---|
+| `mean(llh_total)` | $\sim 19$ | $19$ (= ndof) |
+| `std(llh_total)` | $\sim 6.2$ | $\sqrt{38} \approx 6.16$ |
+| Non-converged | $\lesssim 1$ | small |
+| Imperfect Hessian (`cov_status != 3`) | $\lesssim 10$ | small |
+
+The mock-data spread plots should show the toy mean tracking the pre-fit CV across all bins of both samples.
 
 ---
 
@@ -176,12 +204,15 @@ From `toys_summary.csv`:
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | Output file is ~70 KB (stub) | `gundamFitter` crashed; wrapper masked the exit code | Confirm `set -e -o pipefail` in wrapper and `2>&1 \| tee log.log` on the gundamFitter line |
-| `DataDispenser.cpp: Invalid file` | Worker can't read an input ROOT file | Stage the file to `/pnfs/icarus/scratch/.../inputs/` and confirm the wrapper's `sed` line points at it |
-| Job dies immediately | `spack load` hash mismatch | Check Spack view; update hashes in `grid_executable.sh` |
-| `gundamFitter: command not found` | `Install/gundam/bin` not on `PATH` | Verify tar contents include `gundam/` at top level |
-| `ifdh cp` to `/pnfs` fails on output | Token expired or `/pnfs` directory missing | `htgettoken` again; `ifdh mkdir_p` the destination |
-| Many jobs held, no progress | Memory or disk too low | Bump `--memory` / `--disk` in `Submit_GUNDAM.py` |
-| All toys give identical results | Seed not being passed | Check `$PROCESS` and `--offset` handling in wrapper |
+| `DataDispenser.cpp: Invalid file` | Worker can't read an input ROOT file | Stage the file to `/pnfs/icarus/scratch/.../inputs/` and confirm the wrapper's `sed` line rewrites the path |
+| `gfal-copy error: 17 (File exists)` | Output file already exists on `/pnfs` | `ifdh rm` the destination before copying. Do NOT use `ifdh cp -f` — that flag is not supported and produces cryptic `Exception:Path -3.000000@` errors |
+| `Exception:Path -3.000000@` (10 retries) | `ifdh cp -f` flag used | Remove the `-f` flag; use `ifdh rm` before `ifdh cp` if overwrite is needed |
+| LLH distribution mean ≪ 19 | Some throws disabled | Verify all three flags (`enableStatThrowInToys`, `enableEventMcThrow: false`, `throwAsimovFitParameters`) are set in the fitter config |
+| LLH distribution mean ≫ 19 with large variance | `enableEventMcThrow: true` with `PoissonLLH` | Set `enableEventMcThrow: false` — `PoissonLLH` cannot model MC-stat noise |
+| Log says `Stat error throw is disabled. Skipping...` | `enableStatThrowInToys` not set or not picked up | Confirm flag is in the right config file and tarball was rebuilt |
+| Token expired (`htgettoken: Failure`) | Kerberos credential expired | `kinit` then re-run `htgettoken` |
+| All jobs "complete" with exit 0 but no outputs | Silent copyback failure | Fetch one log: `jobsub_fetchlog -G icarus --jobid <id>`, inspect `.err` |
+| `fetchlog` hangs | Schedd slow on completed jobs | Let it run uninterrupted (can take several minutes); don't Ctrl-C |
 
 ---
 
