@@ -1,4 +1,3 @@
-## Q2
 
 ### FITTER
 ```bash
