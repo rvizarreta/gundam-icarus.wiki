@@ -23,3 +23,16 @@ gundamToyGenerator -c RunConfigs/dpT/FakeData_LQCD_Containment/config_ToyGenerat
 ```
 ```bash
 scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/configs/prefit_fakeData_LQCD_dpT_containment.root" "/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data/Fitter/dpT/FakeData_LQCD_Containment"
+```
+### TOY GENERATOR ASIMOV POSTFIT
+```bash
+gundamToyGenerator -c RunConfigs/dpT/FakeData_LQCD_Containment/config_ToyGenerator_FakeData_LQCD_dpT.yaml \
+-f fakeData_LQCD_dpT_containment.root \
+-o postfit_fakeData_LQCD_dpT_containment.root \
+-s 1  -t 8 \
+--use-bf \
+-n 1000
+```
+```bash
+scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/configs/postfit_fakeData_LQCD_dpT_containment.root" "/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data/Fitter/dpT/FakeData_LQCD_Containment"
+```
