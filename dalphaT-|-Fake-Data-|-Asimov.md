@@ -1,8 +1,3 @@
-Asimov closure for the dalphaT contained/exiting simultaneous fit (4 samples:
-contained/exiting selection + contained/exiting sideband). Same chain as
-`RunConfigs/dpT/Asimov_Containment`. Run everything from the `configs` directory.
-The cross-section config is shared with the combined fit and lives in `RunConfigs/dalphaT/Asimov/`.
-
 ### FITTER
 ```bash
 gundamFitter -c RunConfigs/dalphaT/Asimov_Containment/config_Fitter_FakeData_dalphaT.yaml -o asimov_dalphaT_containment.root -a
