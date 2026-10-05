@@ -1,9 +1,4 @@
 
-### LOCAL FOLDERS (run once on your Mac before the scp commands)
-```bash
-mkdir -p "/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data/Fitter/proton_momentum/Asimov_Containment" "/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data/XSection/proton_momentum/Asimov_Containment"
-```
-
 ### FITTER
 ```bash
 gundamFitter -c RunConfigs/proton_momentum/Asimov_Containment/config_Fitter_FakeData_proton_momentum.yaml -o asimov_proton_momentum_containment.root -a
