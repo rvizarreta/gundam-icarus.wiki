@@ -9,7 +9,7 @@ scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/c
 
 ### CROSS-SECTION
 ```bash
-gundamCalcXsec -c RunConfigs/opening_angle/RealData_Containment/config_CalcXSec_RealData_opening_angle.yaml -f real_containment_opening_angle.root -n 10000 -o real_containment_XSec_opening_angle.root --use-bf-as-xsec
+gundamCalcXsec -c RunConfigs/opening_angle/RealData_Containment/config_CalcXSec_RealData_opening_angle.yaml -f real_containment_opening_angle.root -n 10000 -o real_containment_XSec_opening_angle.root --use-bf-as-xsec --TurnRecoOnlyOff
 ```
 ```bash
 scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/configs/real_containment_XSec_opening_angle.root" "/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data/XSection/opening_angle/RealData_Containment"
