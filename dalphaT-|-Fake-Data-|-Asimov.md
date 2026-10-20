@@ -7,7 +7,7 @@ scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/c
 ```
 ### CROSS-SECTION
 ```bash
-gundamCalcXsec -c RunConfigs/dalphaT/Asimov_Containment/config_CalcXSec_FakeData_dalphaT.yaml -f asimov_dalphaT_containment.root -n 10000 -o asimov_XSec_dalphaT_containment.root --use-bf-as-xsec --TurnRecoOnlyOf
+gundamCalcXsec -c RunConfigs/dalphaT/Asimov_Containment/config_CalcXSec_FakeData_dalphaT.yaml -f asimov_dalphaT_containment.root -n 10000 -o asimov_XSec_dalphaT_containment.root --use-bf-as-xsec --TurnRecoOnlyOff
 ```
 ```bash
 scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/configs/asimov_XSec_dalphaT_containment.root" "/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data/XSection/dalphaT/Asimov_Containment"
