@@ -7,7 +7,7 @@ scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/c
 ```
 ### CROSS-SECTION
 ```bash
-gundamCalcXsec -c RunConfigs/dpT/FakeData_InteractionMode_MEC/config_CalcXSec_FakeData_InteractionMode_MEC_dpT.yaml -f fakeData_InteractionMode_MEC_dpT_containment.root -n 10000 -o fakeData_InteractionMode_MEC_XSec_dpT_containment.root --use-bf-as-xsec --TurnRecoOnlyOff
+gundamCalcXsec -c RunConfigs/dpT/FakeData_InteractionMode_MEC_Containment/config_CalcXSec_FakeData_InteractionMode_MEC_dpT.yaml -f fakeData_InteractionMode_MEC_dpT_containment.root -n 10000 -o fakeData_InteractionMode_MEC_XSec_dpT_containment.root --use-bf-as-xsec --TurnRecoOnlyOff
 ```
 ```bash
 scp rvizarr@icarusgpvm04.fnal.gov:"/exp/icarus/app/users/rvizarr/gundam-icarus/configs/fakeData_InteractionMode_MEC_XSec_dpT_containment.root" "/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data/XSection/dpT/FakeData_InteractionMode_MEC_Containment"
