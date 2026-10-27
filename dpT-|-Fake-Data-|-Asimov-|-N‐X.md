@@ -41,3 +41,7 @@ Run on the GPVM, from `configs/`, inside tmux, with the GUNDAM environment loade
 Copy the `asimov_XSec_dpT_containment*_recoOff_poisson.root` files to
 `ICARUS_CC0pi_GUNDAM/data/XSection/dpT/Asimov_Containment/` on the Mac, then run the N-X cell of
 `gundam-icarus/Notebooks/dpT/Asimov_Containment_Studies.ipynb`.
+
+```bash
+scp -o ServerAliveInterval=30 -o ServerAliveCountMax=10 "rvizarr@icarusgpvm04.fnal.gov:/exp/icarus/app/users/rvizarr/gundam-icarus/configs/asimov_XSec_dpT_containment*_recoOff_poisson.root" "/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data/XSection/dpT/Asimov_Containment/"
+```
