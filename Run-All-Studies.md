@@ -1,32 +1,77 @@
-<head></head><h1 style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Running<span class="Apple-converted-space"> </span><code>run_gundam_studies.sh</code></h1><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Runs the 16 fake-data studies and the 5 real-data studies from the wiki (<code>&lt;observable&gt; | Fake Data | &lt;variant&gt;</code><span class="Apple-converted-space"> </span>and<span class="Apple-converted-space"> </span><code>&lt;observable&gt; | Real Data</code>). Each study has 4 steps: fit, cross-section extraction, prefit toys, postfit toys.</p><h2 style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">1. Sync the repo</h2><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Push from the laptop, then pull on the gpvm so both have the same configs:</p><pre style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-bash">ssh rvizarr@icarusgpvm04.fnal.gov
+# Running `run_gundam_studies.sh`
+
+Runs the 16 fake-data studies and the 5 real-data studies from the wiki
+(`<observable> | Fake Data | <variant>` and `<observable> | Real Data`).
+Each study has 4 steps: fit, cross-section extraction, prefit toys, postfit toys.
+
+## 1. Sync the repo
+
+Push from the laptop, then pull on the gpvm so both have the same configs:
+
+```bash
+ssh rvizarr@icarusgpvm04.fnal.gov
 cd /exp/icarus/app/users/rvizarr/gundam-icarus
 git pull
-</code></pre><h2 style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">2. Run on the gpvm</h2><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Run inside tmux so the job survives if the connection drops:</p><pre style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-bash">tmux attach -t gundam          # or: tmux new -s gundam
+```
+
+## 2. Run on the gpvm
+
+Run inside tmux so the job survives if the connection drops:
+
+```bash
+tmux attach -t gundam          # or: tmux new -s gundam
 cd /exp/icarus/app/users/rvizarr/gundam-icarus
 ./run_gundam_studies.sh        # everything: fake data first, then real data
-</code></pre><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Other options:</p>
-Command | What it runs
--- | --
-./run_gundam_studies.sh --fake | 16 fake-data studies only
-./run_gundam_studies.sh --real | 5 real-data studies only
-./run_gundam_studies.sh dpT_Pion dpT_RealData | only the named studies
-./run_gundam_studies.sh --list | prints the study names
+```
 
-<p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The script sets up Spack and GUNDAM by itself, so there is no need to source anything first. Detach with<span class="Apple-converted-space"> </span><code>Ctrl-b d</code>, and reattach later with<span class="Apple-converted-space"> </span><code>tmux attach -t gundam</code>.</p><h2 style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">3. Check the results</h2><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The output<span class="Apple-converted-space"> </span><code>.root</code><span class="Apple-converted-space"> </span>files are written to<span class="Apple-converted-space"> </span><code>gundam-icarus/configs/</code>. The logs go to<span class="Apple-converted-space"> </span><code>configs/logs_gundam_&lt;timestamp&gt;/</code>, with one log per step:</p><pre style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-bash">cd /exp/icarus/app/users/rvizarr/gundam-icarus/configs
+Other options:
+
+| Command | What it runs |
+|---|---|
+| `./run_gundam_studies.sh --fake` | 16 fake-data studies only |
+| `./run_gundam_studies.sh --real` | 5 real-data studies only |
+| `./run_gundam_studies.sh dpT_Pion dpT_RealData` | only the named studies |
+| `./run_gundam_studies.sh --list` | prints the study names |
+
+The script sets up Spack and GUNDAM by itself, so there is no need to source anything first.
+Detach with `Ctrl-b d`, and reattach later with `tmux attach -t gundam`.
+
+## 3. Check the results
+
+The output `.root` files are written to `gundam-icarus/configs/`. The logs go to
+`configs/logs_gundam_<timestamp>/`, with one log per step:
+
+```bash
+cd /exp/icarus/app/users/rvizarr/gundam-icarus/configs
 cat logs_gundam_*/summary.txt       # OK / FAILED / MISSING for each step
-</code></pre><ul style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><li>If a fit fails, the other 3 steps of that study are skipped.</li><li><code>MISSING</code><span class="Apple-converted-space"> </span>means a config file was not found on the gpvm (usually a missing<span class="Apple-converted-space"> </span><code>git pull</code>).</li></ul><h2 style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">4. Download the results (on the laptop)</h2><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Paste this block into the Mac terminal. It defines a small helper function:</p><pre style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-bash">HOST=rvizarr@icarusgpvm04.fnal.gov
-REMOTE=/exp/icarus/app/users/rvizarr/gundam-icarus/configs
-LOCAL="/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&amp;Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data"
+```
 
-# get_study &lt;observable&gt; &lt;folder&gt; &lt;fit file&gt; &lt;xsec file&gt;
-# fit + prefit + postfit -&gt; data/Fitter/&lt;observable&gt;/&lt;folder&gt;
-# xsec                   -&gt; data/XSection/&lt;observable&gt;/&lt;folder&gt;
+- If a fit fails, the other 3 steps of that study are skipped.
+- `MISSING` means a config file was not found on the gpvm (usually a missing `git pull`).
+
+## 4. Download the results (on the laptop)
+
+Paste this block into the Mac terminal. It defines a small helper function:
+
+```bash
+HOST=rvizarr@icarusgpvm04.fnal.gov
+REMOTE=/exp/icarus/app/users/rvizarr/gundam-icarus/configs
+LOCAL="/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/data"
+
+# get_study <observable> <folder> <fit file> <xsec file>
+# fit + prefit + postfit -> data/Fitter/<observable>/<folder>
+# xsec                   -> data/XSection/<observable>/<folder>
 get_study() {
   mkdir -p "$LOCAL/Fitter/$1/$2" "$LOCAL/XSection/$1/$2"
   scp "$HOST:$REMOTE/$3" "$HOST:$REMOTE/prefit_$3" "$HOST:$REMOTE/postfit_$3" "$LOCAL/Fitter/$1/$2/"
   scp "$HOST:$REMOTE/$4" "$LOCAL/XSection/$1/$2/"
 }
-</code></pre><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Then paste the lines for the studies you want, or paste all of them:</p><pre style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-bash"># ---- Fake data ----
+```
+
+Then paste the lines for the studies you want, or paste all of them:
+
+```bash
+# ---- Fake data ----
 get_study dpT             Asimov_Containment                       asimov_dpT_containment.root                        asimov_XSec_dpT_containment.root
 get_study dpT             FakeData_LQCD_Containment                fakeData_LQCD_dpT_containment.root                 fakeData_LQCD_XSec_dpT_containment.root
 get_study dpT             FakeData_InteractionMode_MEC_Containment fakeData_InteractionMode_MEC_dpT_containment.root  fakeData_InteractionMode_MEC_XSec_dpT_containment.root
@@ -50,4 +95,8 @@ get_study dalphaT         RealData_Containment                     real_containm
 get_study muon_angle      RealData_Containment                     real_containment_muon_angle.root                   real_containment_XSec_muon_angle.root
 get_study proton_momentum RealData_Containment                     real_containment_proton_momentum.root              real_containment_XSec_proton_momentum.root
 get_study opening_angle   RealData_Containment                     real_containment_opening_angle.root                real_containment_XSec_opening_angle.root
-</code></pre><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The<span class="Apple-converted-space"> </span><code>scp</code><span class="Apple-converted-space"> </span>steps need a valid Kerberos ticket on the laptop (<code>kinit rvizarr@FNAL.GOV</code>). If a study failed on the gpvm, its<span class="Apple-converted-space"> </span><code>get_study</code><span class="Apple-converted-space"> </span>line will print a "No such file" error for the missing files. That is fine; it just means there is nothing to download yet.</p>
+```
+
+The `scp` steps need a valid Kerberos ticket on the laptop (`kinit rvizarr@FNAL.GOV`).
+If a study failed on the gpvm, its `get_study` line will print a "No such file" error for
+the missing files. That is fine; it just means there is nothing to download yet.
