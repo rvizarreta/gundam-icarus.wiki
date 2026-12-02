@@ -1,6 +1,6 @@
 # Running `run_gundam_studies.sh`
 
-Runs the 16 fake-data studies and the 5 real-data studies from the wiki
+Runs the 16 fake-data studies and the 7 real-data studies from the wiki
 (`<observable> | Fake Data | <variant>` and `<observable> | Real Data`).
 Each study has 4 steps: fit, cross-section extraction, prefit toys, postfit toys.
 
@@ -29,12 +29,17 @@ Other options:
 | Command | What it runs |
 |---|---|
 | `./run_gundam_studies.sh --fake` | 16 fake-data studies only |
-| `./run_gundam_studies.sh --real` | 5 real-data studies only |
+| `./run_gundam_studies.sh --real` | 7 real-data studies only |
 | `./run_gundam_studies.sh dpT_Pion dpT_RealData` | only the named studies |
 | `./run_gundam_studies.sh --list` | prints the study names |
 
 The script sets up Spack and GUNDAM by itself, so there is no need to source anything first.
 Detach with `Ctrl-b d`, and reattach later with `tmux attach -t gundam`.
+
+Real-data note: the signal region uses the 10% unblinded sample (`events/onbeam`, 2.36124e19 POT)
+and the sideband uses the full unblinded sample (`events/onbeam_unblinded_full`, 2.1433e20 POT).
+Both are set in `configs/Configs_DataSetList/dataSetListConfig_RealData.yaml`. The cross-section
+normalization (flux x targets) must use the signal-region exposure, 2.36124e19 POT.
 
 ## 3. Check the results
 
@@ -92,6 +97,8 @@ get_study opening_angle   Asimov_Containment                       asimov_openin
 # ---- Real data ----
 get_study dpT             RealData_Containment                     real_containment_dpT.root                          real_containment_XSec_dpT.root
 get_study dalphaT         RealData_Containment                     real_containment_dalphaT.root                      real_containment_XSec_dalphaT.root
+get_study dpTT            RealData_Containment                     real_containment_dpTT.root                         real_containment_XSec_dpTT.root
+get_study dphiT           RealData_Containment                     real_containment_dphiT.root                        real_containment_XSec_dphiT.root
 get_study muon_angle      RealData_Containment                     real_containment_muon_angle.root                   real_containment_XSec_muon_angle.root
 get_study proton_momentum RealData_Containment                     real_containment_proton_momentum.root              real_containment_XSec_proton_momentum.root
 get_study opening_angle   RealData_Containment                     real_containment_opening_angle.root                real_containment_XSec_opening_angle.root
